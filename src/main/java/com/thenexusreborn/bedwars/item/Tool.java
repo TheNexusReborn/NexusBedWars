@@ -2,10 +2,12 @@ package com.thenexusreborn.bedwars.item;
 
 import com.stardevllc.minecraft.itembuilder.ItemBuilder;
 import com.stardevllc.minecraft.smaterial.SMaterial;
+import com.stardevllc.registry.*;
+import com.stardevllc.registry.holder.RegistryHolder;
 import com.stardevllc.starcore.ItemBuilders;
 import com.stardevllc.starlib.objects.builder.IBuilder;
-import com.stardevllc.starlib.objects.key.*;
-import com.stardevllc.starlib.registry.*;
+import com.stardevllc.starlib.objects.key.Key;
+import com.stardevllc.starlib.objects.key.Keys;
 import com.stardevllc.starlib.table.HashTable;
 import com.stardevllc.starlib.table.Table;
 import com.thenexusreborn.bedwars.game.GamePlayer;
@@ -15,19 +17,16 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.*;
+import java.util.LinkedList;
+import java.util.UUID;
 
 public class Tool implements Item {
     
-    public static final IRegistry<Tool> REGISTRY = HashRegistry.newBuilder(Tool.class)
-            .withKey(Keys.of("tools"))
-            .withName("Tools")
-            .allowFreezing()
-            .build();
+    public static final IRegistry<Tool> REGISTRY = new HashRegistry<>(Keys.of("tool"), "Tool");
     
-    private static final Registerer<Tool> REGISTERER = Registerer.create(REGISTRY);
+    private static final IRegister<Tool> REGISTERER = REGISTRY.createRegister();
     
-    public static final RegistryObject<Tool> SWORD = REGISTERER.register("sword", Tool.builder()
+    public static final RegistryHolder<Tool> SWORD = REGISTERER.register("sword", Tool.builder()
             .sharedFlags(ItemFlag.HIDE_UNBREAKABLE)
             .baseItem(ItemBuilders.of(SMaterial.WOODEN_SWORD).unbreakable(true))
             .addUpgrade(ItemBuilders.of(SMaterial.STONE_SWORD).unbreakable(true))
@@ -35,9 +34,9 @@ public class Tool implements Item {
             .addUpgrade(ItemBuilders.of(SMaterial.DIAMOND_SWORD).unbreakable(true))
             .build());
     
-    public static final RegistryObject<Tool> SHEARS = REGISTERER.register("shears", Tool.builder().baseItem(ItemBuilders.of(SMaterial.SHEARS).unbreakable(true).addItemFlags(ItemFlag.HIDE_UNBREAKABLE)).build());
+    public static final RegistryHolder<Tool> SHEARS = REGISTERER.register("shears", Tool.builder().baseItem(ItemBuilders.of(SMaterial.SHEARS).unbreakable(true).addItemFlags(ItemFlag.HIDE_UNBREAKABLE)).build());
     
-    public static final RegistryObject<Tool> PICKAXES = REGISTERER.register("pickaxe", Tool.builder()
+    public static final RegistryHolder<Tool> PICKAXES = REGISTERER.register("pickaxe", Tool.builder()
             .sharedFlags(ItemFlag.HIDE_UNBREAKABLE)
             .baseItem(ItemBuilders.of(SMaterial.WOODEN_PICKAXE).addEnchant(Enchantment.DIG_SPEED, 1).unbreakable(true))
             .addUpgrade(ItemBuilders.of(SMaterial.IRON_PICKAXE).addEnchant(Enchantment.DIG_SPEED, 1).unbreakable(true))
@@ -45,7 +44,7 @@ public class Tool implements Item {
             .addUpgrade(ItemBuilders.of(SMaterial.DIAMOND_PICKAXE).addEnchant(Enchantment.DIG_SPEED, 1).unbreakable(true))
             .build());
     
-    public static final RegistryObject<Tool> AXES = REGISTERER.register("axe", Tool.builder()
+    public static final RegistryHolder<Tool> AXES = REGISTERER.register("axe", Tool.builder()
             .sharedFlags(ItemFlag.HIDE_UNBREAKABLE)
             .baseItem(ItemBuilders.of(SMaterial.WOODEN_AXE).addEnchant(Enchantment.DIG_SPEED, 1).unbreakable(true))
             .addUpgrade(ItemBuilders.of(SMaterial.STONE_AXE).addEnchant(Enchantment.DIG_SPEED, 1).unbreakable(true))

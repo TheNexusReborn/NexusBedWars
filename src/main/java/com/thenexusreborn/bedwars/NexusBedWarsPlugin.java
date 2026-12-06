@@ -1,10 +1,9 @@
 package com.thenexusreborn.bedwars;
 
+import com.stardevllc.registry.IRegistry;
 import com.stardevllc.stargenerators.StarGenerators;
 import com.stardevllc.starlib.objects.key.Key;
 import com.stardevllc.starlib.objects.key.Keys;
-import com.stardevllc.starlib.registry.HashRegistry;
-import com.stardevllc.starlib.registry.IRegistry;
 import com.stardevllc.starlib.repository.HashRepository;
 import com.stardevllc.starlib.repository.IRepository;
 import com.thenexusreborn.api.util.NetworkType;
@@ -37,12 +36,7 @@ public class NexusBedWarsPlugin extends NexusSpigotPlugin implements Listener {
     
     private final Map<Key, Game> games = new HashMap<>();
     
-    public static final IRegistry<BedwarsGenerator> GENERATORS = HashRegistry.newBuilder(BedwarsGenerator.class)
-            .withKey(Keys.of("nbw:generators"))
-            .withName("Bedwars Generators")
-            .withParent(StarGenerators.ITEM_GENERATORS)
-            .appendKeyToObjectToParent()
-            .build();
+    public static final IRegistry<BedwarsGenerator> GENERATORS = StarGenerators.ITEM_GENERATORS.createChild(Keys.of("nexusbedwars"), "Nexus Bedwars");
     
     public static final IRepository<UUID, BWPlayer> players = HashRepository.newBuilder(UUID.class, BWPlayer.class)
             .withKey(Keys.of("nbw:players"))

@@ -1,12 +1,10 @@
 package com.thenexusreborn.bedwars.server;
 
+import com.stardevllc.registry.IRegistry;
 import com.stardevllc.starchat.StarChat;
 import com.stardevllc.starchat.context.ChatContext;
 import com.stardevllc.starchat.rooms.ChatRoom;
 import com.stardevllc.starlib.objects.key.Key;
-import com.stardevllc.starlib.objects.key.Keys;
-import com.stardevllc.starlib.registry.HashRegistry;
-import com.stardevllc.starlib.registry.IRegistry;
 import com.thenexusreborn.api.player.NexusPlayer;
 import com.thenexusreborn.api.player.Rank;
 import com.thenexusreborn.api.server.InstanceServer;
@@ -57,11 +55,7 @@ public class BWVirtualServer extends VirtualServer {
     public BWVirtualServer(NexusBedWarsPlugin plugin, InstanceServer parent, String name) {
         super(parent, name, "bedwars", 32);
         this.plugin = plugin;
-        generators = HashRegistry.newBuilder(BedwarsGenerator.class)
-                .appendKeyToObjectToParent()
-                .withParent(NexusBedWarsPlugin.GENERATORS)
-                .withKey(Keys.of(name))
-                .build();
+        generators = NexusBedWarsPlugin.GENERATORS.createChild(name);
         this.arena = new BedwarsArena(plugin, this, null, "default");
     }
     

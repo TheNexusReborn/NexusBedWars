@@ -137,7 +137,7 @@ public class TeamInstance {
                 this.chatRoom.removeMember(uuid);
             }
             
-            StarChat.getInstance().getRoomRegistry().remove(this.chatRoom.getName());
+            StarChat.getInstance().getRoomRegistry().unregister(this.chatRoom.getName());
         }
         
         this.chatRoom = chatRoom;

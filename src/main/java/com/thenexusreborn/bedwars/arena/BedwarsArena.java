@@ -2,10 +2,9 @@ package com.thenexusreborn.bedwars.arena;
 
 import com.stardevllc.minecraft.Cuboid;
 import com.stardevllc.minecraft.Position;
+import com.stardevllc.registry.IRegistry;
 import com.stardevllc.starlib.objects.key.Key;
 import com.stardevllc.starlib.objects.key.Keys;
-import com.stardevllc.starlib.registry.HashRegistry;
-import com.stardevllc.starlib.registry.IRegistry;
 import com.thenexusreborn.bedwars.NexusBedWarsPlugin;
 import com.thenexusreborn.bedwars.generator.*;
 import com.thenexusreborn.bedwars.item.Resource;
@@ -37,29 +36,10 @@ public class BedwarsArena extends GameArena<NexusBedWarsPlugin, BWVirtualServer,
     public BedwarsArena(NexusBedWarsPlugin plugin, BWVirtualServer server, BedwarsMap map, String name) {
         super(plugin, server, map);
         
-        this.generators = HashRegistry.newBuilder(BedwarsGenerator.class)
-                .appendKeyToObjectToParent()
-                .withParent(server.getGenerators())
-                .withKey(Keys.of(name))
-                .build();
-        
-        this.forges = HashRegistry.newBuilder(IslandForge.class)
-                .appendKeyToObjectToParent()
-                .withParent(this.generators)
-                .withKey(Keys.of("forges"))
-                .build();
-        
-        this.diamondGenerators = HashRegistry.newBuilder(DiamondGenerator.class)
-                .appendKeyToObjectToParent()
-                .withParent(this.generators)
-                .withKey(Keys.of("diamond"))
-                .build();
-        
-        this.emeraldGenerators = HashRegistry.newBuilder(EmeraldGenerator.class)
-                .appendKeyToObjectToParent()
-                .withParent(this.generators)
-                .withKey(Keys.of("emerald"))
-                .build();
+        this.generators = server.getGenerators().createChild(name);
+        this.forges = this.generators.createChild("Forges");
+        this.diamondGenerators = this.generators.createChild("Diamond");
+        this.emeraldGenerators = this.generators.createChild("Emerald");
     }
     
     @Override

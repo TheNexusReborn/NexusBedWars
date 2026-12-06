@@ -1,9 +1,10 @@
 package com.thenexusreborn.bedwars.team;
 
 import com.stardevllc.minecraft.Cuboid;
+import com.stardevllc.registry.*;
+import com.stardevllc.registry.holder.RegistryHolder;
 import com.stardevllc.starlib.objects.builder.AbstractBuilder;
 import com.stardevllc.starlib.objects.key.*;
-import com.stardevllc.starlib.registry.*;
 import com.thenexusreborn.bedwars.generator.IslandForge;
 import org.bukkit.Bukkit;
 import org.bukkit.enchantments.Enchantment;
@@ -22,13 +23,9 @@ import java.util.function.Consumer;
  * Traps will be a separate class/handler and not a part of this one
  */
 public class TeamUpgrade implements Keyable {
-    public static final IRegistry<TeamUpgrade> REGISTRY = HashRegistry.newBuilder(TeamUpgrade.class)
-            .withKey(Keys.of("team_upgrades"))
-            .withName("Team Upgrades")
-            .allowFreezing()
-            .build();
+    public static final IRegistry<TeamUpgrade> REGISTRY = new HashRegistry<>(Keys.of("teamupgrades"), "Team Upgrades");
     
-    private static final Registerer<TeamUpgrade> REGISTERER = new Registerer<>(REGISTRY);
+    private static final IRegister<TeamUpgrade> REGISTERER = REGISTRY.createRegister();
     
     private static abstract class EnchantmentConsumer implements Consumer<Player> {
         
@@ -79,7 +76,7 @@ public class TeamUpgrade implements Keyable {
         }
     }
     
-    public static final RegistryObject<TeamUpgrade> SHARPNESS = REGISTERER.register("sharpness", TeamUpgrade.builder()
+    public static final RegistryHolder<TeamUpgrade> SHARPNESS = REGISTERER.register("sharpness", TeamUpgrade.builder()
             .name("Sharpened Swords")
             .addLevel(Level.builder()
                     .name("Sharpness I")
@@ -103,7 +100,7 @@ public class TeamUpgrade implements Keyable {
                     }))
             .build());
     
-    public static final RegistryObject<TeamUpgrade> PROTECTION = REGISTERER.register("protection", TeamUpgrade.builder()
+    public static final RegistryHolder<TeamUpgrade> PROTECTION = REGISTERER.register("protection", TeamUpgrade.builder()
             .name("Protection")
             .addLevel(Level.builder().name("Protection I").number(1)
                     .setCost(2, TeamMode.SOLO, TeamMode.DUOS)
@@ -123,7 +120,7 @@ public class TeamUpgrade implements Keyable {
                     .playerConsumer(new ProtectionConsumer(4)))
             .build());
     
-    public static final RegistryObject<TeamUpgrade> FORGE = REGISTERER.register("forge", TeamUpgrade.builder()
+    public static final RegistryHolder<TeamUpgrade> FORGE = REGISTERER.register("forge", TeamUpgrade.builder()
             .name("Forge")
             .addLevel(Level.builder().name("Iron Forge").number(1)
                     .setCost(2, TeamMode.SOLO, TeamMode.DUOS)
@@ -143,7 +140,7 @@ public class TeamUpgrade implements Keyable {
                     .teamConsumer(t -> t.getForge().setTier(IslandForge.Tier.MOLTEN)))
             .build());
     
-    public static final RegistryObject<TeamUpgrade> HASTE = REGISTERER.register("haste", TeamUpgrade.builder()
+    public static final RegistryHolder<TeamUpgrade> HASTE = REGISTERER.register("haste", TeamUpgrade.builder()
             .name("Maniac Miner")
             .addLevel(Level.builder().name("Haste I").number(1)
                     .setCost(2, TeamMode.SOLO, TeamMode.DUOS)
@@ -155,7 +152,7 @@ public class TeamUpgrade implements Keyable {
                     .playerConsumer(p -> p.addPotionEffect(new PotionEffect(PotionEffectType.FAST_DIGGING, Integer.MAX_VALUE, 1, true, false))))
             .build());
     
-    public static final RegistryObject<TeamUpgrade> HEAL_POOL = REGISTERER.register("heal_pool", TeamUpgrade.builder()
+    public static final RegistryHolder<TeamUpgrade> HEAL_POOL = REGISTERER.register("heal_pool", TeamUpgrade.builder()
             .name("Heal Pool")
             .addLevel(Level.builder().name("Regeneration I").number(1)
                     .setCost(1, TeamMode.SOLO, TeamMode.DUOS)
@@ -177,7 +174,7 @@ public class TeamUpgrade implements Keyable {
             }))
             .build());
     
-    public static final RegistryObject<TeamUpgrade> FEATHER_FALLING = REGISTERER.register("feather_falling", TeamUpgrade.builder()
+    public static final RegistryHolder<TeamUpgrade> FEATHER_FALLING = REGISTERER.register("feather_falling", TeamUpgrade.builder()
             .name("Cushioned Boots")
             .addLevel(Level.builder().name("Feather Falling I").number(1)
                     .setCost(2, TeamMode.SOLO, TeamMode.DUOS)
@@ -278,7 +275,7 @@ public class TeamUpgrade implements Keyable {
         }
         
         @Override
-        public TeamUpgrade build() {
+        public TeamUpgrade newInstance() {
             return new TeamUpgrade(name, levels);
         }
         
@@ -404,7 +401,7 @@ public class TeamUpgrade implements Keyable {
             }
             
             @Override
-            public Level build() {
+            public Level newInstance() {
                 return new Level(name, number, this.repeating, costs, playerConsumer, teamConsumer);
             }
             

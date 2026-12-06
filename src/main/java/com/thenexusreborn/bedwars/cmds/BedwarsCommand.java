@@ -9,10 +9,11 @@ import com.stardevllc.minecraft.command.flags.type.PresenceFlag;
 import com.stardevllc.minecraft.registry.PluginKey;
 import com.stardevllc.minecraft.smaterial.ArmorSet;
 import com.stardevllc.minecraft.smaterial.SMaterial;
+import com.stardevllc.registry.*;
+import com.stardevllc.registry.holder.RegistryHolder;
 import com.stardevllc.starlib.helper.StringHelper;
 import com.stardevllc.starlib.objects.key.Key;
 import com.stardevllc.starlib.objects.key.Keys;
-import com.stardevllc.starlib.registry.*;
 import com.thenexusreborn.api.NexusReborn;
 import com.thenexusreborn.api.player.NexusPlayer;
 import com.thenexusreborn.api.server.NexusServer;
@@ -526,39 +527,16 @@ public class BedwarsCommand extends StarCommand<NexusBedWarsPlugin> {
     }
     
     private class GeneratorsCmd extends SubCommand<NexusBedWarsPlugin> {
-        private final IRegistry<BedwarsGenerator> REGISTRY = HashRegistry.newBuilder(BedwarsGenerator.class)
-                .withKey(Keys.of("cmd"))
-                .withName("Bedwars Command Generators")
-                .withParent(NexusBedWarsPlugin.GENERATORS)
-                .appendKeyToObjectToParent()
-                .build();
+        private final IRegistry<BedwarsGenerator> REGISTRY = NexusBedWarsPlugin.GENERATORS.createChild(Keys.of("cmd"), "Bedwards Command Generators");
         
-        private final IRegistry<IslandForge> FORGE_REGISTRY = HashRegistry.newBuilder(IslandForge.class)
-                .withKey(Keys.of("forge"))
-                .withName("Bedwars Cmd Forges")
-                .withParent(REGISTRY)
-                .appendKeyToObjectToParent()
-                .build();
+        private final IRegistry<IslandForge> FORGE_REGISTRY = REGISTRY.createChild(Keys.of("forge"), "Bedwards Cmd Forges");
+        private final IRegister<IslandForge> FORGE_REGISTER = FORGE_REGISTRY.createRegister();
         
-        private final Registerer<IslandForge> FORGE_REGISTERER = Registerer.create(FORGE_REGISTRY);
+        private final IRegistry<DiamondGenerator> DIAMOND_REGISTRY = REGISTRY.createChild(Keys.of("diamond"), "Bedwars Cmd Diamond Generators");
+        private final IRegister<DiamondGenerator> DIAMOND_REGISTER = DIAMOND_REGISTRY.createRegister();
         
-        private final IRegistry<DiamondGenerator> DIAMOND_REGISTRY = HashRegistry.newBuilder(DiamondGenerator.class)
-                .withKey(Keys.of("diamond"))
-                .withName("Bedwars Cmd Diamond Gens")
-                .withParent(REGISTRY)
-                .appendKeyToObjectToParent()
-                .build();
-        
-        private final Registerer<DiamondGenerator> DIAMOND_REGISTERER = Registerer.create(DIAMOND_REGISTRY);
-        
-        private final IRegistry<EmeraldGenerator> EMERALD_REGISTRY = HashRegistry.newBuilder(EmeraldGenerator.class)
-                .withKey(Keys.of("emerald"))
-                .withName("Bedwars Cmd Emerald Gens")
-                .withParent(REGISTRY)
-                .appendKeyToObjectToParent()
-                .build();
-        
-        private final Registerer<EmeraldGenerator> EMERALD_REGISTERER = Registerer.create(EMERALD_REGISTRY);
+        private final IRegistry<EmeraldGenerator> EMERALD_REGISTRY = REGISTRY.createChild(Keys.of("emerald"), "Bedwards Comd Emerald Generators");
+        private final IRegister<EmeraldGenerator> EMERALD_REGISTER = EMERALD_REGISTRY.createRegister();
         
         public GeneratorsCmd() {
             super(BedwarsCommand.this.plugin, BedwarsCommand.this, 0, "generators", "Manage the generators", "nexusbedwars.command.generators", "gens");
@@ -656,7 +634,7 @@ public class BedwarsCommand extends StarCommand<NexusBedWarsPlugin> {
                         return false;
                     }
                     
-                    return DIAMOND_REGISTERER.register(key, diamondGenerator).isPresent();
+                    return DIAMOND_REGISTER.register(key, diamondGenerator).isPresent();
                 }
             }
             
@@ -676,7 +654,7 @@ public class BedwarsCommand extends StarCommand<NexusBedWarsPlugin> {
                         return false;
                     }
                     
-                    return EMERALD_REGISTERER.register(key, emeraldGenerator).isPresent();
+                    return EMERALD_REGISTER.register(key, emeraldGenerator).isPresent();
                 }
             }
             
@@ -717,7 +695,7 @@ public class BedwarsCommand extends StarCommand<NexusBedWarsPlugin> {
                         
                         IslandForge forge = new IslandForge(name, boundsMin, boundsMax, position);
                         forge.init(player.getWorld());
-                        RegistryObject<IslandForge> genObject = FORGE_REGISTERER.register(key, forge);
+                        RegistryHolder<IslandForge> genObject = FORGE_REGISTER.register(key, forge);
                         
                         if (!genObject.isPresent()) {
                             getColors().coloredLegacy(sender, "&cFailed to register the generator. Report as a bug");
@@ -745,11 +723,7 @@ public class BedwarsCommand extends StarCommand<NexusBedWarsPlugin> {
             List<String> completions = new ArrayList<>();
             if (args.length == 1) {
                 for (Key key : NexusBedWarsPlugin.GENERATORS.keySet()) {
-                    if (key instanceof PluginKey pluginKey) {
-                        completions.add(pluginKey.getKey());
-                    } else {
-                        completions.add(key.toString());
-                    }
+                    completions.add(key.toString());
                 }
                 
                 completions.removeIf(c -> !c.startsWith(args[0]));
@@ -920,9 +894,9 @@ public class BedwarsCommand extends StarCommand<NexusBedWarsPlugin> {
                     Key key = Keys.of(args[0]);
                     BedwarsGenerator generator = NexusBedWarsPlugin.GENERATORS.get(key);
                     if (generator == null) {
-                        List<Key> partial = NexusBedWarsPlugin.GENERATORS.getPartial(key);
+                        List<BedwarsGenerator> partial = NexusBedWarsPlugin.GENERATORS.getPartial(args[0]);
                         if (partial.size() == 1) {
-                            generator = NexusBedWarsPlugin.GENERATORS.get(partial.getFirst());
+                            generator = partial.getFirst();
                         } else if (partial.size() > 1) {
                             getColors().coloredLegacy(sender, "&cA total of &3" + partial.size() + " &cgenerators match the term &e" + args[0]);
                             return true;
@@ -975,9 +949,9 @@ public class BedwarsCommand extends StarCommand<NexusBedWarsPlugin> {
                     Key key = Keys.of(args[0]);
                     BedwarsGenerator generator = NexusBedWarsPlugin.GENERATORS.get(key);
                     if (generator == null) {
-                        List<Key> partial = NexusBedWarsPlugin.GENERATORS.getPartial(key);
+                        List<BedwarsGenerator> partial = NexusBedWarsPlugin.GENERATORS.getPartial(args[0]);
                         if (partial.size() == 1) {
-                            generator = NexusBedWarsPlugin.GENERATORS.get(partial.getFirst());
+                            generator = partial.getFirst();
                         } else if (partial.size() > 1) {
                             getColors().coloredLegacy(sender, "&cA total of &3" + partial.size() + " &cgenerators match the term &e" + args[0]);
                             return true;
@@ -1030,9 +1004,9 @@ public class BedwarsCommand extends StarCommand<NexusBedWarsPlugin> {
                     Key key = Keys.of(args[0]);
                     BedwarsGenerator generator = NexusBedWarsPlugin.GENERATORS.get(key);
                     if (generator == null) {
-                        List<Key> partial = NexusBedWarsPlugin.GENERATORS.getPartial(key);
+                        List<BedwarsGenerator> partial = NexusBedWarsPlugin.GENERATORS.getPartial(args[0]);
                         if (partial.size() == 1) {
-                            generator = NexusBedWarsPlugin.GENERATORS.get(partial.getFirst());
+                            generator = partial.getFirst();
                         } else if (partial.size() > 1) {
                             getColors().coloredLegacy(sender, "&cA total of &3" + partial.size() + " &cgenerators match the term &e" + args[0]);
                             return true;

@@ -1,8 +1,9 @@
 package com.thenexusreborn.bedwars.team;
 
 import com.stardevllc.minecraft.smaterial.SMaterial;
+import com.stardevllc.registry.*;
+import com.stardevllc.registry.holder.RegistryHolder;
 import com.stardevllc.starlib.objects.key.*;
-import com.stardevllc.starlib.registry.*;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -56,24 +57,19 @@ public class GameTeam implements Keyable {
         }
     }
     
-    public static final IRegistry<GameTeam> REGISTRY = HashRegistry.newBuilder(GameTeam.class)
-            .checkPartialInGet()
-            .allowFreezing()
-            .withName("Teams")
-            .withKey(Keys.of("teams"))
-            .build();
+    public static final IRegistry<GameTeam> REGISTRY = new HashRegistry<>(Keys.of("teams"), "Teams");
     
-    private static final Registerer<GameTeam> REGISTERER = Registerer.create(REGISTRY);
+    private static final IRegister<GameTeam> REGISTERER = REGISTRY.createRegister();
     
-    public static final RegistryObject<GameTeam> RED = REGISTERER.register("red", new GameTeam(GameTeam.TeamColor.RED));
-    public static final RegistryObject<GameTeam> BLUE = REGISTERER.register("blue", new GameTeam(GameTeam.TeamColor.BLUE));
-    public static final RegistryObject<GameTeam> GREEN = REGISTERER.register("green", new GameTeam(GameTeam.TeamColor.GREEN));
-    public static final RegistryObject<GameTeam> YELLOW = REGISTERER.register("yellow", new GameTeam(GameTeam.TeamColor.YELLOW));
-    public static final RegistryObject<GameTeam> AQUA = REGISTERER.register("aqua", new GameTeam(GameTeam.TeamColor.AQUA));
-    public static final RegistryObject<GameTeam> PINK = REGISTERER.register("pink", new GameTeam(GameTeam.TeamColor.PINK));
-    public static final RegistryObject<GameTeam> ORANGE = REGISTERER.register("orange", new GameTeam(GameTeam.TeamColor.ORANGE));
-    public static final RegistryObject<GameTeam> WHITE = REGISTERER.register("white", new GameTeam(GameTeam.TeamColor.WHITE));
-    public static final RegistryObject<GameTeam> SPECTATORS = REGISTERER.register("spectators", new GameTeam(TeamColor.SPECTATOR));
+    public static final RegistryHolder<GameTeam> RED = REGISTERER.register("red", new GameTeam(GameTeam.TeamColor.RED));
+    public static final RegistryHolder<GameTeam> BLUE = REGISTERER.register("blue", new GameTeam(GameTeam.TeamColor.BLUE));
+    public static final RegistryHolder<GameTeam> GREEN = REGISTERER.register("green", new GameTeam(GameTeam.TeamColor.GREEN));
+    public static final RegistryHolder<GameTeam> YELLOW = REGISTERER.register("yellow", new GameTeam(GameTeam.TeamColor.YELLOW));
+    public static final RegistryHolder<GameTeam> AQUA = REGISTERER.register("aqua", new GameTeam(GameTeam.TeamColor.AQUA));
+    public static final RegistryHolder<GameTeam> PINK = REGISTERER.register("pink", new GameTeam(GameTeam.TeamColor.PINK));
+    public static final RegistryHolder<GameTeam> ORANGE = REGISTERER.register("orange", new GameTeam(GameTeam.TeamColor.ORANGE));
+    public static final RegistryHolder<GameTeam> WHITE = REGISTERER.register("white", new GameTeam(GameTeam.TeamColor.WHITE));
+    public static final RegistryHolder<GameTeam> SPECTATORS = REGISTERER.register("spectators", new GameTeam(TeamColor.SPECTATOR));
     
     static {
         REGISTRY.freeze();
