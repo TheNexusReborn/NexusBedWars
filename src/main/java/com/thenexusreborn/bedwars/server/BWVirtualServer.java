@@ -93,7 +93,7 @@ public class BWVirtualServer extends VirtualServer {
     public void join(NexusPlayer player) {
         player.setServer(this);
         
-        BWPlayer bwPlayer = plugin.getPlayers().get(player.getUniqueId());
+        BWPlayer bwPlayer = plugin.getPlayers().getOrDefault(player.getUniqueId(), new BWPlayer(player));
         bwPlayer.setJoinTime(System.currentTimeMillis());
         
         GameTeam team = bwPlayer.getTeam();
